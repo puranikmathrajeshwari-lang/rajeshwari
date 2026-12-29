@@ -9,7 +9,7 @@
 6. Change SHOP in config.js to your shop name.
 
 # Test before real customers
-Add a technician, create a job (test IMEI 490154203237518), move it through each status,
+Add a technician, create a job , move it through each status,
 mark paid, deliver, print, and track it from a phone.
 
 # Maintenance

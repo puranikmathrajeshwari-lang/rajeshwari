@@ -11,7 +11,7 @@ create table if not exists jobs(
  customer text not null check(length(trim(customer))>0),
  phone text not null check(phone ~ '^[0-9]{10}$'),
  model text not null check(length(trim(model))>0),
- imei text not null check(imei ~ '^[0-9]{15}$'),
+ imei text check(imei ~ '^[0-9]{15}$'),
  problem text not null check(length(trim(problem))>0),
  accessories text not null default '',
  technician_id bigint references technicians(id),
@@ -26,6 +26,8 @@ create table if not exists jobs(
  updated_at timestamptz not null default now());
 -- the same phone cannot have two open job cards
 create unique index if not exists one_open_job on jobs(imei) where status not in('Delivered','Cancelled');
+
+alter table jobs alter column imei drop not null;
 
 create table if not exists history(id bigint generated always as identity primary key, job_id bigint not null references jobs(id) on delete cascade, status text not null, at timestamptz not null default now());
 

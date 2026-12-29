@@ -7,7 +7,6 @@ const rs=n=>'₹'+Number(n||0).toFixed(2);
 const opt=(v,t=v)=>`<option value="${esc(v)}">${esc(t)}</option>`;
 const today=()=>new Date().toLocaleDateString('en-CA');
 const closed=j=>j.status==='Delivered'||j.status==='Cancelled';
-const luhn=s=>[...s].reduce((a,c,i)=>{let n=+c*(i%2?2:1);return a+(n>9?n-9:n)},0)%10===0;
 const say=(t='')=>{$('#msg').textContent=t;if(t)scrollTo(0,0)};
 let jobs=[],techs=[],cur=null;
 
@@ -32,7 +31,7 @@ function draw(){
  const q=$('#q').value.trim().toLowerCase(),f=$('#f').value;
  const late=j=>!closed(j)&&j.status!=='Ready'&&j.due&&j.due<today();
  $('#sum').textContent=`${jobs.filter(j=>!closed(j)).length} open, ${jobs.filter(j=>j.status==='Ready').length} ready for pickup, ${jobs.filter(late).length} late`;
- const rows=jobs.filter(j=>(f==='All'||(f==='Open'?!closed(j):f==='Late'?late(j):j.status===f))&&[j.customer,j.phone,j.imei,j.code,j.model].join(' ').toLowerCase().includes(q));
+ const rows=jobs.filter(j=>(f==='All'||(f==='Open'?!closed(j):f==='Late'?late(j):j.status===f))&&[j.customer,j.phone,j.code,j.model].join(' ').toLowerCase().includes(q));
  $('#list').innerHTML=rows.map(j=>`<button class="row ${late(j)?'late':''}" data-id="${j.id}"><b>${esc(j.code)}</b><span>${esc(j.customer)}, ${esc(j.model)}<br><small>${esc(techs.find(t=>t.id===j.technician_id)?.name||'Unassigned')}${j.due?', due '+esc(j.due):''}</small></span><em>${esc(j.status)}${late(j)?' (late)':''}</em></button>`).join('')||'<p>No job cards here.</p>'}
 $('#f').innerHTML=['Open','Late','All',...STATUS].map(s=>opt(s)).join('');
 $('#q').oninput=$('#f').onchange=draw;
@@ -51,7 +50,6 @@ $('#close').onclick=()=>$('#jf').hidden=true;
 $('#jf').onsubmit=async ev=>{ev.preventDefault();say();
  const f=ev.target,btn=ev.submitter,row={};
  for(const el of f.elements)if(el.name)row[el.name]=el.type==='checkbox'?el.checked:el.value.trim();
- if(!luhn(row.imei))return say('IMEI is wrong. Dial *#06# and type all 15 digits again.');
  row.technician_id=row.technician_id?+row.technician_id:null;row.due=row.due||null;
  for(const k of ['estimate','parts','labour','advance'])row[k]=+row[k]||0;
  btn.disabled=true;
@@ -59,12 +57,12 @@ $('#jf').onsubmit=async ev=>{ev.preventDefault();say();
  const r=cur?await db.from('jobs').update(row).eq('id',cur.id).eq('updated_at',cur.updated_at).select()
   :await db.from('jobs').insert(row).select();
  btn.disabled=false;
- if(r.error)return say(r.error.code==='23505'?'This IMEI already has an open job card.':r.error.message);
+ if(r.error)return say(r.error.message);
  if(!r.data.length){await load();return say('Someone else changed this job. Open it again.')}
  await load();edit(r.data[0]);say('Saved. Job code: '+r.data[0].code)};
 
 $('#print').onclick=()=>{const j=cur,total=+j.parts + +j.labour;
- $('#slip').innerHTML=`<h2>${esc(SHOP)}</h2><h1>Job ${esc(j.code)}</h1><p>${esc(j.customer)}, ${esc(j.phone)}<br>${esc(j.model)}, IMEI ${esc(j.imei)}<br>Problem: ${esc(j.problem)}<br>Received with: ${esc(j.accessories||'Nothing noted')}<br>Status: ${esc(j.status)}<br>Promised: ${esc(j.due||'-')}</p>
+ $('#slip').innerHTML=`<h2>${esc(SHOP)}</h2><h1>Job ${esc(j.code)}</h1><p>${esc(j.customer)}, ${esc(j.phone)}<br>${esc(j.model)}<br>Problem: ${esc(j.problem)}<br>Received with: ${esc(j.accessories||'Nothing noted')}<br>Status: ${esc(j.status)}<br>Promised: ${esc(j.due||'-')}</p>
  <p>Estimate ${rs(j.estimate)}<br>Parts ${rs(j.parts)}<br>Labour ${rs(j.labour)}<br>Total ${rs(total)}<br>Advance ${rs(j.advance)}<br>${j.paid?'Paid in full':'Balance '+rs(Math.max(total-j.advance,0))}</p>
  <p>Track at ${esc(location.origin)} with this code and the last 4 digits of your mobile.</p><p>Customer signature: ____________</p>`;
  print()};
