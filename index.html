@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repair job card</title><link rel="stylesheet" href="style.css"></head><body>
+<header><b id="shop"></b><nav><button data-v="track">Track repair</button><button data-v="staff">Shop staff</button></nav></header>
+<main>
+<p id="msg" role="alert"></p>
+<section id="track"><h1>Where is my phone?</h1><p>Enter the job code from your slip and the last 4 digits of your mobile number.</p>
+<form id="tf" class="grid"><label>Job code<input name="code" required maxlength="10"></label><label>Last 4 digits<input name="last4" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric"></label><button>Check status</button></form><div id="result"></div></section>
+<section id="staff" hidden>
+<form id="lf" class="grid"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><button>Sign in</button></form>
+<div id="desk" hidden>
+<p><button id="new">New job card</button> <button id="addtech">Add technician</button> <button id="out">Sign out</button></p>
+<form id="jf" class="grid" hidden>
+<h2 id="jt"></h2>
+<label>Customer name<input name="customer" required></label><label>Mobile (10 digits)<input name="phone" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric"></label>
+<label>Phone model<input name="model" required></label><label>IMEI (dial *#06#)<input name="imei" required pattern="[0-9]{15}" maxlength="15" inputmode="numeric"></label>
+<label class="wide">Problem<textarea name="problem" required></textarea></label>
+<label class="wide">Items received and condition<input name="accessories" placeholder="Back cover, scratched screen"></label>
+<label>Technician<select name="technician_id"></select></label><label>Status<select name="status"></select></label>
+<label>Promised date<input name="due" type="date"></label><label>Estimate ₹<input name="estimate" type="number" min="0" step="0.01" value="0"></label>
+<label>Parts ₹<input name="parts" type="number" min="0" step="0.01" value="0"></label><label>Labour ₹<input name="labour" type="number" min="0" step="0.01" value="0"></label>
+<label>Advance ₹<input name="advance" type="number" min="0" step="0.01" value="0"></label><label class="check"><input name="paid" type="checkbox"> Bill paid in full</label>
+<button>Save job card</button><button type="button" id="print">Print slip / bill</button><button type="button" id="close">Close</button></form>
+<div class="grid"><label>Search<input id="q" placeholder="Name, mobile, IMEI or job code"></label><label>Show<select id="f"></select></label></div>
+<p id="sum"></p><div id="list"></div></div></section>
+</main><div id="slip"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="app.js"></script></body></html>
